@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ресторан «Зимняя Сказка» — Новогоднее меню и Админ-панель</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифтов Google Fonts (Cormorant Garamond для заголовков и Montserrat для текста) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Библиотека Tone.js для мягких новогодних звуковых эффектов (колокольчики) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        festive: {
+                            dark: '#061a14',
+                            emerald: '#0b2b22',
+                            card: 'rgba(13, 46, 36, 0.72)',
+                            gold: '#f5c767',
+                            goldHover: '#e0b04b',
+                            crimson: '#9e1b32',
+                            crimsonHover: '#b8203b',
+                            cream: '#fdf8ee'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Кастомные стили для новогодней атмосферы */
+        body {
+            background-color: #061a14;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(245, 199, 103, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 30%, rgba(158, 27, 50, 0.14) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(16, 74, 56, 0.35) 0%, transparent 60%),
+                linear-gradient(180deg, #04120e 0%, #08221a 50%, #051611 100%);
+            color: #fdf8ee;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Эффект матового стекла */
+        .glass-panel {
+            background: rgba(11, 41, 32, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 199, 103, 0.22);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(16, 54, 42, 0.78), rgba(8, 30, 23, 0.85));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 199, 103, 0.18);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(245, 199, 103, 0.55);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 199, 103, 0.12);
+        }
+
+        /* Золотой градиентный текст */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #fff0c2 0%, #f5c767 45%, #d49b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Новогодняя гирлянда сверху */
+        .garland-wire {
+            position: relative;
+            height: 28px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        .garland-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            width: 100%;
+            border-top: 2px solid rgba(245, 199, 103, 0.25);
+        }
+
+        .bulb {
+            width: 11px;
+            height: 16px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            margin-top: -1px;
+            position: relative;
+            animation: twinkle 2.2s infinite alternate ease-in-out;
+        }
+
+        .bulb::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 3px;
+            width: 5px;
+            height: 4px;
+            background: #2b3a34;
+            border-radius: 1px;
+        }
+
+        .bulb-gold { background: #ffd166; box-shadow: 0 3px 14px 3px rgba(255, 209, 102, 0.75); animation-delay: 0s; }
+        .bulb-red { background: #ff4d6d; box-shadow: 0 3px 14px 3px rgba(255, 77, 109, 0.75); animation-delay: 0.6s; }
+        .bulb-emerald { background: #4ade80; box-shadow: 0 3px 14px 3px rgba(74, 222, 128, 0.65); animation-delay: 1.2s; }
+        .bulb-warm { background: #fff3b0; box-shadow: 0 3px 14px 3px rgba(255, 243, 176, 0.8); animation-delay: 1.8s; }
+
+        @keyframes twinkle {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Холст для снегопада */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #04120e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f5c49;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f5c767;
+        }
+
+        /* Анимация появления модальных окон */
+        @keyframes fadeScaleIn {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: fadeScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-festive-gold selection:text-festive-dark">
+
+    <!-- Канвас для плавного новогоднего снегопада -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Контейнер для всплывающих уведомлений (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Мерцающая новогодняя гирлянда -->
+    <div id="garlandContainer" class="garland-wire fixed top-0 left-0 w-full">
+        <div class="garland-lights" id="garlandLights"></div>
+    </div>
+
+    <!-- =====================================================================
+         ШАПКА САЙТА (HEADER)
+    ===================================================================== -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-festive-gold/20 mt-2 mx-2 sm:mx-6 rounded-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Логотип и название ресторана -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('guest')">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-festive-gold to-amber-600 flex items-center justify-center text-festive-dark shadow-lg shadow-amber-500/20 shrink-0">
+                        <span class="text-xl sm:text-2xl">🎄</span>
+                    </div>
+                    <div>
+                        <h1 id="headerRestaurantName" class="font-serif text-xl sm:text-2xl font-bold text-gold-gradient tracking-wide leading-tight">
+                            Зимняя Сказка
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-emerald-200/75 tracking-widest uppercase">Новогодний ресторан</p>
+                    </div>
+                </div>
+
+                <!-- Навигация (десктоп) -->
+                <nav id="guestNavLinks" class="hidden md:flex items-center gap-7 text-sm font-medium text-emerald-100/90">
+                    <a href="#menu-section" onclick="switchView('guest')" class="hover:text-festive-gold transition-colors">Новогоднее меню</a>
+                    <a href="#team-section" onclick="switchView('guest')" class="hover:text-festive-gold transition-colors">Наша команда</a>
+                    <a href="#about-section" onclick="switchView('guest')" class="hover:text-festive-gold transition-colors">Атмосфера</a>
+                </nav>
+
+                <!-- Правая панель действий -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Кнопка переключения снега -->
+                    <button id="toggleSnowQuickBtn" onclick="toggleSnowQuick()" title="Включить/выключить снег"
+                        class="p-2.5 rounded-xl bg-emerald-950/80 border border-festive-gold/25 text-festive-gold hover:bg-emerald-900 transition-all">
+                        <i data-lucide="snowflake" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+
+                    <!-- Кнопка звона колокольчиков (праздничный звук) -->
+                    <button onclick="playJingleSound()" title="Новогодний звон"
+                        class="hidden sm:flex p-2.5 rounded-xl bg-emerald-950/80 border border-festive-gold/25 text-festive-gold hover:bg-emerald-900 transition-all">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Кнопка Корзины (видна в режиме гостя) -->
+                    <button id="cartHeaderBtn" onclick="openCartModal()"
+                        class="relative flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-festive-crimson hover:bg-festive-crimsonHover text-white font-medium text-sm shadow-lg shadow-rose-950/50 transition-all">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Заказ</span>
+                        <span id="cartBadgeCount" class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-festive-gold text-festive-dark">0</span>
+                    </button>
+
+                    <!-- Кнопка входа / перехода в Админ-панель -->
+                    <button id="adminToggleBtn" onclick="handleAdminButtonClick()"
+                        class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-semibold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span id="adminBtnLabel">Админ-панель</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         РЕЖИМ ГОСТЯ (ВИТРИНА РЕСТОРАНА)
+    ===================================================================== -->
+    <main id="guestView" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        
+        <!-- HERO-СЕКЦИЯ (ПРИВЕТСТВЕННЫЙ БАННЕР) -->
+        <section class="mt-6 sm:mt-10 relative overflow-hidden rounded-3xl glass-panel p-6 sm:p-12 lg:p-16 border border-festive-gold/30">
+            <!-- Декоративные элементы фона -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-festive-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-festive-crimson/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-festive-gold/15 border border-festive-gold/35 text-festive-gold text-xs sm:text-sm font-medium">
+                        <span>✨</span>
+                        <span>Праздничный сезон 2026 открыт</span>
+                    </div>
+
+                    <h2 id="heroTitle" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-festive-cream leading-tight">
+                        Волшебство вкуса в каждой <span class="text-gold-gradient italic">новогодней</span> детали
+                    </h2>
+
+                    <p id="heroSubtitle" class="text-emerald-100/80 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                        Погрузитесь в атмосферу тепла, мерцающих огней и авторской зимней кухни. Бронируйте праздничный ужин или заказывайте любимые блюда к вашему столу.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#menu-section"
+                            class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-sm sm:text-base shadow-xl shadow-amber-500/20 transition-all flex items-center gap-2">
+                            <span>Смотреть меню</span>
+                            <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+                        </a>
+                        <button onclick="openCartModal()"
+                            class="px-6 py-3.5 rounded-2xl bg-emerald-950/80 hover:bg-emerald-900 border border-festive-gold/30 text-festive-cream font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-festive-gold"></i>
+                            <span>Оформить заказ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Правая карточка с праздничной иллюстрацией -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-sm rounded-3xl overflow-hidden border border-festive-gold/40 shadow-2xl bg-gradient-to-b from-emerald-900/75 to-festive-dark p-5 text-center">
+                        <div class="relative h-44 w-full rounded-2xl overflow-hidden mb-4 border border-festive-gold/35 shadow-lg">
+                            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+                                alt="Новогодний праздничный ужин"
+                                onerror="this.onerror=null;this.src='https://placehold.co/800x500/0b2b22/f5c767?text=Зимняя+Сказка';"
+                                class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-festive-dark/80 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-festive-crimson/90 border border-festive-gold/40 text-[11px] font-semibold text-festive-cream">
+                                🥂 Праздничное меню
+                            </span>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-festive-gold mb-1.5">Комплимент от Шефа</h3>
+                        <p class="text-xs sm:text-sm text-emerald-100/85 mb-4">
+                            При заказе от 150 000 сум — авторский мандариновый пунш с пряностями в подарок каждому гостю!
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 pt-3.5 border-t border-festive-gold/20 text-xs">
+                            <div>
+                                <div class="font-bold text-festive-gold text-base">100%</div>
+                                <div class="text-emerald-200/70">Уют и тепло</div>
+                            </div>
+                            <div>
+                                <div class="font-bold text-festive-gold text-base">45 мин</div>
+                                <div class="text-emerald-200/70">Доставка</div>
+                            </div>
+                            <div>
+                                <div class="font-bold text-festive-gold text-base">4.9 ★</div>
+                                <div class="text-emerald-200/70">Рейтинг гостей</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             РАЗДЕЛ МЕНЮ РЕСТОРАНА
+        ================================================================== -->
+        <section id="menu-section" class="mt-16 sm:mt-20 scroll-mt-28">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-festive-gold text-xs font-semibold uppercase tracking-widest">Гастрономия праздника</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-festive-cream mt-1">
+                        Новогоднее меню
+                    </h2>
+                </div>
+
+                <!-- Фильтры категорий -->
+                <div id="categoryFilters" class="flex flex-wrap gap-2">
+                    <!-- Кнопки категорий рендерятся динамически через JS -->
+                </div>
+            </div>
+
+            <!-- Поиск по меню -->
+            <div class="mb-8 relative max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-festive-gold/70 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="menuSearchInput" oninput="renderMenu()" placeholder="Найти блюдо (например, утка, оливье, глинтвейн)..."
+                    class="w-full pl-11 pr-4 py-3 rounded-2xl bg-emerald-950/75 border border-festive-gold/25 text-festive-cream placeholder-emerald-200/40 focus:outline-none focus:border-festive-gold text-sm">
+            </div>
+
+            <!-- Сетка карточек блюд -->
+            <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Карточки рендерятся через JS -->
+            </div>
+
+            <!-- Сообщение если ничего не найдено -->
+            <div id="emptyMenuMessage" class="hidden glass-panel rounded-3xl p-10 text-center my-8">
+                <div class="text-4xl mb-3">❄️</div>
+                <h3 class="font-serif text-2xl font-bold text-festive-gold">Блюда не найдены</h3>
+                <p class="text-emerald-100/75 text-sm mt-1">Попробуйте выбрать другую категорию или добавить новое блюдо в Админ-панели.</p>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             РАЗДЕЛ «НАША КОМАНДА / СОТРУДНИКИ»
+        ================================================================== -->
+        <section id="team-section" class="mt-20 sm:mt-24 scroll-mt-28">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-festive-gold text-xs font-semibold uppercase tracking-widest">Люди, создающие чудо</span>
+                <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-festive-cream mt-1">
+                    Наша праздничная команда
+                </h2>
+                <p class="text-emerald-100/75 text-sm sm:text-base mt-3">
+                    Познакомьтесь с мастерами кухни и гостеприимства, которые делают ваш новогодний вечер незабываемым.
+                </p>
+            </div>
+
+            <!-- Сетка карточек сотрудников -->
+            <div id="staffGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Карточки сотрудников рендерятся через JS -->
+            </div>
+        </section>
+
+        <!-- =================================================================
+             РАЗДЕЛ О РЕСТОРАНЕ И КОНТАКТЫ
+        ================================================================== -->
+        <section id="about-section" class="mt-20 sm:mt-24 scroll-mt-28">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border border-festive-gold/25 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-festive-gold/15 flex items-center justify-center text-festive-gold mb-3">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-festive-gold">Адрес и часы работы</h3>
+                    <p class="text-sm text-emerald-100/80 leading-relaxed">
+                        Ул. Рождественская, д. 25, Зимний бульвар<br>
+                        Ежедневно: с 12:00 до 02:00<br>
+                        В новогоднюю ночь: до 06:00 утра!
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-festive-gold/15 flex items-center justify-center text-festive-gold mb-3">
+                        <i data-lucide="gift" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-festive-gold">Банкеты и корпоративы</h3>
+                    <p class="text-sm text-emerald-100/80 leading-relaxed">
+                        Уютные залы с живой ёлкой, камином и праздничной шоу-программой для компаний от 6 до 80 гостей.
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-festive-gold/15 flex items-center justify-center text-festive-gold mb-3">
+                        <i data-lucide="phone-call" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-festive-gold">Бронь столиков</h3>
+                    <p class="text-sm text-emerald-100/80 leading-relaxed">
+                        Телефон: <span class="text-festive-gold font-semibold">+7 (999) 202-60-26</span><br>
+                        Или оформите предзаказ блюд прямо на сайте через корзину!
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         РЕЖИМ АДМИН-ПАНЕЛИ (СКРЫТ ПО УМОЛЧАНИЮ)
+    ===================================================================== -->
+    <section id="adminView" class="hidden relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
+        
+        <!-- Верхняя панель админки -->
+        <div class="glass-panel rounded-3xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-festive-gold/35">
+            <div>
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-festive-gold mb-1">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Панель управления рестораном</span>
+                </div>
+                <h2 class="font-serif text-3xl font-bold text-festive-cream">Администраторская</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="switchView('guest')"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-festive-gold/30 text-festive-cream text-sm font-medium flex items-center gap-2 transition-all">
+                    <i data-lucide="eye" class="w-4 h-4 text-festive-gold"></i>
+                    <span>На сайт (Режим гостя)</span>
+                </button>
+                <button onclick="logoutAdmin()"
+                    class="px-4 py-2.5 rounded-xl bg-festive-crimson/85 hover:bg-festive-crimson text-white text-sm font-medium flex items-center gap-2 transition-all">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Выйти</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Вкладки Админ-панели -->
+        <div class="flex flex-wrap gap-2 sm:gap-3 mb-8">
+            <button onclick="switchAdminTab('menu')" id="tabBtn-menu"
+                class="admin-tab-btn px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all bg-festive-gold text-festive-dark shadow-lg">
+                <i data-lucide="utensils" class="w-4 h-4"></i>
+                <span>Меню ресторана (<span id="adminMenuCount">0</span>)</span>
+            </button>
+
+            <button onclick="switchAdminTab('staff')" id="tabBtn-staff"
+                class="admin-tab-btn px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all glass-panel text-emerald-100 hover:border-festive-gold/50">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Сотрудники (<span id="adminStaffCount">0</span>)</span>
+            </button>
+
+            <button onclick="switchAdminTab('orders')" id="tabBtn-orders"
+                class="admin-tab-btn px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all glass-panel text-emerald-100 hover:border-festive-gold/50">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+                <span>Заказы гостей (<span id="adminOrdersCount">0</span>)</span>
+            </button>
+
+            <button onclick="switchAdminTab('settings')" id="tabBtn-settings"
+                class="admin-tab-btn px-5 py-3 rounded-2xl font-semibold text-sm flex items-center gap-2 transition-all glass-panel text-emerald-100 hover:border-festive-gold/50">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+                <span>Настройки и вайб</span>
+            </button>
+        </div>
+
+        <!-- -----------------------------------------------------------------
+             ВКЛАДКА 1: УПРАВЛЕНИЕ МЕНЮ
+        ------------------------------------------------------------------ -->
+        <div id="adminTab-menu" class="admin-tab-content grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Форма добавления / редактирования блюда -->
+            <div class="lg:col-span-5">
+                <div class="glass-panel rounded-3xl p-6 border border-festive-gold/30 sticky top-28">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 id="dishFormTitle" class="font-serif text-2xl font-bold text-festive-gold">Добавить новое блюдо</h3>
+                        <button type="button" id="cancelDishEditBtn" onclick="resetDishForm()" class="hidden text-xs text-rose-300 hover:text-rose-200 underline">
+                            Отменить правку
+                        </button>
+                    </div>
+
+                    <form id="dishForm" onsubmit="handleSaveDish(event)" class="space-y-4">
+                        <input type="hidden" id="dishIdInput">
+
+                        <div>
+                            <label class="block text-xs font-medium text-emerald-200 mb-1">Название блюда *</label>
+                            <input type="text" id="dishNameInput" required placeholder="Например: Утка с мандаринами и мёдом"
+                                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Категория *</label>
+                                <select id="dishCategoryInput" required
+                                    class="w-full px-3 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                                    <option value="Горячие блюда">Горячие блюда</option>
+                                    <option value="Закуски и салаты">Закуски и салаты</option>
+                                    <option value="Десерты">Десерты</option>
+                                    <option value="Новогодние напитки">Новогодние напитки</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Цена (сум) *</label>
+                                <input type="number" id="dishPriceInput" required min="100" step="100" placeholder="85000"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Вес / Объём</label>
+                                <input type="text" id="dishWeightInput" placeholder="320 г / 250 мл"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Праздничный бейдж</label>
+                                <select id="dishBadgeInput"
+                                    class="w-full px-3 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                                    <option value="">Без бейджа</option>
+                                    <option value="Хит Нового года">🎄 Хит Нового года</option>
+                                    <option value="От шефа">👨‍🍳 От шефа</option>
+                                    <option value="Зимняя новинка">❄️ Зимняя новинка</option>
+                                    <option value="Согревает">🔥 Согревает</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-emerald-200 mb-1">Описание состава</label>
+                            <textarea id="dishDescInput" rows="2" placeholder="Аппетитное описание ингредиентов и подачи..."
+                                class="w-full px-4 py-2 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold"></textarea>
+                        </div>
+
+                        <!-- Выбор или загрузка изображения -->
+                        <div class="p-3.5 rounded-2xl bg-emerald-950/60 border border-festive-gold/20 space-y-3">
+                            <label class="block text-xs font-semibold text-festive-gold">Фотография блюда</label>
+                            
+                            <!-- Быстрые пресеты реальных фотографий -->
+                            <div>
+                                <span class="text-[11px] text-emerald-200/70 block mb-1.5">Выберите готовое фото из галереи:</span>
+                                <div id="dishPresetSelector" class="grid grid-cols-6 gap-1.5">
+                                    <!-- Пресеты генерируются через JS -->
+                                </div>
+                            </div>
+
+                            <!-- Загрузка файла с компьютера -->
+                            <div>
+                                <label class="text-[11px] text-emerald-200/70 block mb-1">Или загрузите фото с устройства:</label>
+                                <input type="file" id="dishFileInput" accept="image/*" onchange="handleImageUpload(event, 'dishImagePreview', 'dishImageUrlInput')"
+                                    class="w-full text-xs text-emerald-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-festive-gold file:text-festive-dark hover:file:bg-amber-400 cursor-pointer">
+                            </div>
+
+                            <!-- Или ссылка URL -->
+                            <div>
+                                <input type="text" id="dishImageUrlInput" oninput="updateImagePreviewFromUrl('dishImageUrlInput', 'dishImagePreview')"
+                                    placeholder="Или вставьте прямую ссылку (URL) на фото..."
+                                    class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-festive-gold/20 text-festive-cream text-xs focus:outline-none focus:border-festive-gold">
+                            </div>
+
+                            <!-- Предпросмотр -->
+                            <div class="flex items-center gap-3 pt-1">
+                                <div id="dishImagePreview" class="w-16 h-16 rounded-xl overflow-hidden border border-festive-gold/30 bg-emerald-900 flex items-center justify-center shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=800&q=80" alt="Предпросмотр" class="w-full h-full object-cover">
+                                </div>
+                                <span class="text-xs text-emerald-200/75">Так фотография будет выглядеть в карточке меню.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span id="dishSubmitBtnText">Добавить блюдо в меню</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список текущих блюд в админке -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-2xl font-bold text-festive-cream">Текущие позиции меню</h3>
+                    <span class="text-xs text-emerald-200/70">Все изменения сохраняются автоматически</span>
+                </div>
+                <div id="adminMenuList" class="space-y-3">
+                    <!-- Список блюд для админа -->
+                </div>
+            </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------
+             ВКЛАДКА 2: УПРАВЛЕНИЕ СОТРУДНИКАМИ
+        ------------------------------------------------------------------ -->
+        <div id="adminTab-staff" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Форма добавления / редактирования сотрудника -->
+            <div class="lg:col-span-5">
+                <div class="glass-panel rounded-3xl p-6 border border-festive-gold/30 sticky top-28">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 id="staffFormTitle" class="font-serif text-2xl font-bold text-festive-gold">Добавить сотрудника</h3>
+                        <button type="button" id="cancelStaffEditBtn" onclick="resetStaffForm()" class="hidden text-xs text-rose-300 hover:text-rose-200 underline">
+                            Отменить правку
+                        </button>
+                    </div>
+
+                    <form id="staffForm" onsubmit="handleSaveStaff(event)" class="space-y-4">
+                        <input type="hidden" id="staffIdInput">
+
+                        <div>
+                            <label class="block text-xs font-medium text-emerald-200 mb-1">Имя и Фамилия *</label>
+                            <input type="text" id="staffNameInput" required placeholder="Например: Александр Морозов"
+                                class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Должность *</label>
+                                <input type="text" id="staffRoleInput" required placeholder="Шеф-повар"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-emerald-200 mb-1">Стаж / Бейдж</label>
+                                <input type="text" id="staffExpInput" placeholder="Опыт 12 лет"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-emerald-200 mb-1">Новогоднее пожелание гостям</label>
+                            <textarea id="staffQuoteInput" rows="2" placeholder="Пусть каждый ужин дарит тепло и волшебство!"
+                                class="w-full px-4 py-2 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold"></textarea>
+                        </div>
+
+                        <!-- Фото или аватар сотрудника -->
+                        <div class="p-3.5 rounded-2xl bg-emerald-950/60 border border-festive-gold/20 space-y-3">
+                            <label class="block text-xs font-semibold text-festive-gold">Портретное фото сотрудника</label>
+
+                            <div>
+                                <span class="text-[11px] text-emerald-200/70 block mb-1.5">Выберите готовое фото из галереи:</span>
+                                <div id="staffPresetSelector" class="grid grid-cols-4 gap-2">
+                                    <!-- Пресеты аватаров генерируются через JS -->
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="text-[11px] text-emerald-200/70 block mb-1">Или загрузите фото сотрудника:</label>
+                                <input type="file" id="staffFileInput" accept="image/*" onchange="handleImageUpload(event, 'staffImagePreview', 'staffImageUrlInput')"
+                                    class="w-full text-xs text-emerald-200 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-festive-gold file:text-festive-dark hover:file:bg-amber-400 cursor-pointer">
+                            </div>
+
+                            <div>
+                                <input type="text" id="staffImageUrlInput" oninput="updateImagePreviewFromUrl('staffImageUrlInput', 'staffImagePreview')"
+                                    placeholder="Или вставьте URL портрета..."
+                                    class="w-full px-3 py-2 rounded-xl bg-emerald-950/90 border border-festive-gold/20 text-festive-cream text-xs focus:outline-none focus:border-festive-gold">
+                            </div>
+
+                            <div class="flex items-center gap-3 pt-1">
+                                <div id="staffImagePreview" class="w-14 h-14 rounded-full overflow-hidden border-2 border-festive-gold/40 bg-emerald-900 flex items-center justify-center shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1583394293214-28ded15ee548?auto=format&fit=crop&w=500&q=80" alt="Предпросмотр" class="w-full h-full object-cover">
+                                </div>
+                                <span class="text-xs text-emerald-200/75">Предпросмотр портрета в карточке команды.</span>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span id="staffSubmitBtnText">Добавить сотрудника</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список сотрудников в админке -->
+            <div class="lg:col-span-7 space-y-4">
+                <h3 class="font-serif text-2xl font-bold text-festive-cream">Команда ресторана</h3>
+                <div id="adminStaffList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Список сотрудников -->
+                </div>
+            </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------
+             ВКЛАДКА 3: ЗАКАЗЫ ГОСТЕЙ
+        ------------------------------------------------------------------ -->
+        <div id="adminTab-orders" class="admin-tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-festive-cream">Поступившие заказы</h3>
+                    <p class="text-xs text-emerald-200/75">Здесь отображаются заказы, оформленные гостями через корзину на сайте.</p>
+                </div>
+                <button onclick="clearCompletedOrders()" class="px-4 py-2 rounded-xl bg-emerald-950 border border-festive-gold/25 text-xs text-emerald-200 hover:text-festive-gold transition-all self-start">
+                    Очистить выданные заказы
+                </button>
+            </div>
+
+            <div id="adminOrdersList" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Карточки заказов -->
+            </div>
+        </div>
+
+        <!-- -----------------------------------------------------------------
+             ВКЛАДКА 4: НАСТРОЙКИ САЙТА И НОВОГОДНЕГО ВАЙБА
+        ------------------------------------------------------------------ -->
+        <div id="adminTab-settings" class="admin-tab-content hidden max-w-3xl">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-festive-gold/30 space-y-6">
+                <h3 class="font-serif text-2xl font-bold text-festive-gold">Настройки ресторана и атмосферы</h3>
+
+                <form onsubmit="handleSaveSettings(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-200 mb-1">Название ресторана</label>
+                        <input type="text" id="settingNameInput" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-200 mb-1">Главный заголовок на баннере</label>
+                        <input type="text" id="settingHeroTitleInput" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-200 mb-1">Приветственный текст</label>
+                        <textarea id="settingHeroSubtitleInput" rows="3"
+                            class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <label class="flex items-center justify-between p-4 rounded-2xl bg-emerald-950/70 border border-festive-gold/20 cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-sm text-festive-cream">❄️ Анимация снегопада</div>
+                                <div class="text-xs text-emerald-200/65">Мягкие падающие снежинки</div>
+                            </div>
+                            <input type="checkbox" id="settingSnowCheckbox" class="w-5 h-5 accent-festive-gold rounded">
+                        </label>
+
+                        <label class="flex items-center justify-between p-4 rounded-2xl bg-emerald-950/70 border border-festive-gold/20 cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-sm text-festive-cream">✨ Новогодняя гирлянда</div>
+                                <div class="text-xs text-emerald-200/65">Мерцающие огоньки сверху</div>
+                            </div>
+                            <input type="checkbox" id="settingGarlandCheckbox" class="w-5 h-5 accent-festive-gold rounded">
+                        </label>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-emerald-200 mb-1">Пароль для входа в Админ-панель</label>
+                        <input type="text" id="settingPasswordInput" required
+                            class="w-full sm:w-64 px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                    </div>
+
+                    <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-festive-gold/20">
+                        <button type="submit"
+                            class="px-6 py-3 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-sm shadow-lg transition-all">
+                            Сохранить настройки
+                        </button>
+
+                        <button type="button" onclick="openResetConfirmModal()"
+                            class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/30 text-rose-200 text-xs font-medium transition-all">
+                            Сбросить все данные к начальным
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: ВХОД В АДМИН-ПАНЕЛЬ
+    ===================================================================== -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full border border-festive-gold/40 animate-modal relative">
+            <button onclick="closeAdminLoginModal()" class="absolute top-5 right-5 text-emerald-200/70 hover:text-festive-gold">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="w-12 h-12 rounded-2xl bg-festive-gold/20 border border-festive-gold/40 flex items-center justify-center text-festive-gold mb-4">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-festive-cream">Вход для администратора</h3>
+            <p class="text-sm text-emerald-100/75 mt-1">
+                Введите пароль для управления меню, сотрудниками и заказами.
+            </p>
+
+            <div class="mt-3 px-3.5 py-2 rounded-xl bg-festive-gold/10 border border-festive-gold/30 text-xs text-festive-gold flex items-center justify-between">
+                <span>Демо-пароль по умолчанию: <strong id="passwordHintText">1234</strong></span>
+                <button type="button" onclick="fillDemoPassword()" class="underline font-semibold hover:text-white">Подставить</button>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="mt-5 space-y-4">
+                <div>
+                    <input type="password" id="adminPasswordInput" required placeholder="Введите пароль..."
+                        class="w-full px-4 py-3 rounded-xl bg-emerald-950/90 border border-festive-gold/30 text-festive-cream text-sm focus:outline-none focus:border-festive-gold">
+                    <p id="loginErrorMsg" class="hidden text-xs text-rose-400 mt-1.5">Неверный пароль. Попробуйте снова.</p>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-sm shadow-lg transition-all">
+                    Войти в Админ-панель
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: КОРЗИНА И ОФОРМЛЕНИЕ ЗАКАЗА
+    ===================================================================== -->
+    <div id="cartModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-festive-gold/40 animate-modal relative max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-festive-gold/20">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🛍️</span>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-festive-cream">Ваш новогодний заказ</h3>
+                </div>
+                <button onclick="closeCartModal()" class="text-emerald-200/70 hover:text-festive-gold p-1">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Список позиций в корзине -->
+            <div id="cartItemsContainer" class="py-4 overflow-y-auto space-y-3 flex-1">
+                <!-- Позиции рендерятся через JS -->
+            </div>
+
+            <!-- Форма оформления заказа -->
+            <div id="cartCheckoutFooter" class="pt-4 border-t border-festive-gold/20 space-y-4">
+                <div class="flex items-center justify-between text-lg font-bold">
+                    <span class="text-emerald-100">Итого к оплате:</span>
+                    <span id="cartTotalPrice" class="text-festive-gold text-2xl font-serif">0 сум</span>
+                </div>
+
+                <form onsubmit="handlePlaceOrder(event)" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="orderGuestName" required placeholder="Ваше имя *"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-xs sm:text-sm focus:outline-none focus:border-festive-gold">
+                        <input type="text" id="orderTableOrPhone" required placeholder="№ столика или телефон *"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-xs sm:text-sm focus:outline-none focus:border-festive-gold">
+                    </div>
+                    <input type="text" id="orderComment" placeholder="Пожелания к заказу (необязательно)"
+                        class="w-full px-3.5 py-2 rounded-xl bg-emerald-950/90 border border-festive-gold/25 text-festive-cream text-xs focus:outline-none focus:border-festive-gold">
+
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-xl bg-gradient-to-r from-festive-crimson to-rose-700 hover:from-rose-600 hover:to-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-950/50 transition-all flex items-center justify-center gap-2">
+                        <span>🎄 Подтвердить праздничный заказ</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: ПОДТВЕРЖДЕНИЕ СБРОСА ДАННЫХ (ВМЕСТО confirm())
+    ===================================================================== -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl p-6 max-w-sm w-full border border-rose-500/40 animate-modal text-center space-y-4">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="font-serif text-2xl font-bold text-festive-cream">Сбросить все данные?</h3>
+            <p class="text-xs sm:text-sm text-emerald-100/80">
+                Все добавленные вами блюда, сотрудники и заказы будут заменены на демонстрационный новогодний набор.
+            </p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-emerald-950 border border-festive-gold/25 text-sm font-medium">
+                    Отмена
+                </button>
+                <button onclick="executeResetData()" class="flex-1 py-2.5 rounded-xl bg-festive-crimson hover:bg-rose-600 text-white text-sm font-bold">
+                    Да, сбросить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФУТЕР -->
+    <footer class="relative z-10 border-t border-festive-gold/15 bg-black/30 py-8 text-center text-xs text-emerald-200/60">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-serif text-base text-festive-gold mb-1">✨ С Новым Годом и Рождеством! ✨</p>
+            <p>© 2026 Ресторан «<span id="footerRestaurantName">Зимняя Сказка</span>». Создано с любовью и праздничным настроением.</p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         СКРИПТ ПРИЛОЖЕНИЯ (ЛОГИКА, ХРАНЕНИЕ, РЕНДЕР, СНЕГОПАД)
+    ===================================================================== -->
+    <script>
+        /* =================================================================
+           1. ГАЛЕРЕЯ РЕАЛЬНЫХ ФОТОГРАФИЙ UNSPLASH ДЛЯ БЛЮД И СОТРУДНИКОВ
+        ================================================================= */
+        const DISH_PHOTO_GALLERY = [
+            {
+                label: 'Запечённая утка с мандаринами',
+                url: 'https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                label: 'Салат «Зимний Оливье»',
+                url: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                label: 'Стейк из лосося',
+                url: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                label: 'Шоколадный фондан',
+                url: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                label: 'Пряный глинтвейн',
+                url: 'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                label: 'Меренговый рулет',
+                url: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        const STAFF_PHOTO_GALLERY = [
+            {
+                label: 'Шеф-повар',
+                url: 'https://images.unsplash.com/photo-1583394293214-28ded15ee548?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                label: 'Шеф-кондитер',
+                url: 'https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                label: 'Сомелье',
+                url: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500&q=80'
+            },
+            {
+                label: 'Администратор зала',
+                url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'
+            }
+        ];
+
+        const FALLBACK_DISH_IMG = 'https://placehold.co/800x600/0b2b22/f5c767?text=Зимняя+Сказка';
+        const FALLBACK_STAFF_IMG = 'https://placehold.co/500x500/0b2b22/f5c767?text=Команда';
+
+        /* =================================================================
+           2. НАЧАЛЬНЫЕ ДЕМО-ДАННЫЕ (ПО УМОЛЧАНИЮ, В УЗБЕКСКИХ СУМАХ)
+        ================================================================= */
+        const DEFAULT_DATA = {
+            settings: {
+                restaurantName: 'Зимняя Сказка',
+                heroTitle: 'Волшебство вкуса в каждой новогодней детали',
+                heroSubtitle: 'Погрузитесь в атмосферу тепла, мерцающих огней и авторской зимней кухни. Выбирайте блюда из праздничного меню или управляйте заведением в Админ-панели.',
+                snowEnabled: true,
+                garlandEnabled: true,
+                adminPassword: '1234'
+            },
+            menu: [
+                {
+                    id: 'dish-1',
+                    name: 'Запечённая утка с мандаринами и розмарином',
+                    category: 'Горячие блюда',
+                    price: 185000,
+                    weight: '380 г',
+                    badge: 'Хит Нового года',
+                    description: 'Томлёная утиная грудка и ножка конфи с карамелизированными дольками мандарина, пряным соусом и свежим розмарином.',
+                    image: 'https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 'dish-2',
+                    name: 'Салат «Зимний Оливье» с красной икрой',
+                    category: 'Закуски и салаты',
+                    price: 78000,
+                    weight: '260 г',
+                    badge: 'От шефа',
+                    description: 'Классический праздничный салат в авторской подаче с нежной телятиной, перепелиным яйцом и лососевой икрой.',
+                    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 'dish-3',
+                    name: 'Стейк из лосося на еловой ветке',
+                    category: 'Горячие блюда',
+                    price: 95000,
+                    weight: '310 г',
+                    badge: 'Зимняя новинка',
+                    description: 'Сочный стейк норвежского лосося на гриле с лимонным маслом, пряными травами и хвойным ароматом подачи.',
+                    image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 'dish-4',
+                    name: 'Шоколадный фондан «Новогодняя ночь»',
+                    category: 'Десерты',
+                    price: 65000,
+                    weight: '190 г',
+                    badge: 'Хит Нового года',
+                    description: 'Тёплый кекс из тёмного бельгийского шоколада с жидкой сердцевиной, свежими ягодами и шариком пломбира.',
+                    image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 'dish-5',
+                    name: 'Пряный глинтвейн с корицей и бадьяном',
+                    category: 'Новогодние напитки',
+                    price: 45000,
+                    weight: '250 мл',
+                    badge: 'Согревает',
+                    description: 'Ароматный согревающий напиток на основе виноградного нектара, цедры апельсина, палочки корицы, бадьяна и мёда.',
+                    image: 'https://images.unsplash.com/photo-1543007630-9710e4a00a20?auto=format&fit=crop&w=800&q=80'
+                },
+                {
+                    id: 'dish-6',
+                    name: 'Меренговый рулет с мандарином и фисташкой',
+                    category: 'Десерты',
+                    price: 60000,
+                    weight: '210 г',
+                    badge: 'От шефа',
+                    description: 'Воздушная хрустящая меренга с нежным крем-чизом, сочным мандариновым курдом и дроблёной фисташкой.',
+                    image: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80'
+                }
+            ],
+            staff: [
+                {
+                    id: 'staff-1',
+                    name: 'Александр Морозов',
+                    role: 'Шеф-повар',
+                    experience: 'Опыт 14 лет',
+                    quote: 'Новый год — время чудес на тарелке. Готовим каждое блюдо с душой и щепоткой волшебства!',
+                    image: 'https://images.unsplash.com/photo-1583394293214-28ded15ee548?auto=format&fit=crop&w=500&q=80'
+                },
+                {
+                    id: 'staff-2',
+                    name: 'Елена Снегирёва',
+                    role: 'Шеф-кондитер',
+                    experience: 'Опыт 9 лет',
+                    quote: 'Пусть ваша зима будет такой же сладкой и яркой, как наши мандариновые десерты!',
+                    image: 'https://images.unsplash.com/photo-1595273670150-bd0c3c392e46?auto=format&fit=crop&w=500&q=80'
+                },
+                {
+                    id: 'staff-3',
+                    name: 'Дмитрий Соколов',
+                    role: 'Сомелье',
+                    experience: 'Опыт 8 лет',
+                    quote: 'Подберём идеальный согревающий напиток к вашему ужину и поднимем бокалы за исполнение желаний!',
+                    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=500&q=80'
+                },
+                {
+                    id: 'staff-4',
+                    name: 'Анна Зимняя',
+                    role: 'Администратор зала',
+                    experience: 'Опыт 7 лет',
+                    quote: 'Создаём уют, чтобы каждый гость чувствовал себя как в любимой зимней сказке.',
+                    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=500&q=80'
+                }
+            ],
+            orders: [
+                {
+                    id: 'ORD-2026',
+                    guestName: 'Семья Волшебниковых',
+                    contact: 'Столик №7',
+                    comment: 'Подать глинтвейн сразу к приходу гостей',
+                    items: [
+                        { name: 'Запечённая утка с мандаринами и розмарином', qty: 2, price: 185000 },
+                        { name: 'Пряный глинтвейн с корицей и бадьяном', qty: 2, price: 45000 }
+                    ],
+                    total: 460000,
+                    status: 'Готовится',
+                    createdAt: 'Сегодня, 19:15'
+                }
+            ]
+        };
+
+        /* =================================================================
+           3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И РАБОТА С LOCALSTORAGE
+        ================================================================= */
+        const STORAGE_KEY = 'winter_tale_restaurant_uzs_v3';
+        let appState = loadState();
+        let activeCategory = 'Все';
+        let cart = [];
+        let isAdminAuthenticated = false;
+        let currentView = 'guest'; // 'guest' или 'admin'
+
+        // Форматирование цены в узбекских сумах с пробелами между разрядами
+        function formatPrice(amount) {
+            const num = Math.round(Number(amount) || 0);
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' сум';
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+                        menu: Array.isArray(parsed.menu) ? parsed.menu : [...DEFAULT_DATA.menu],
+                        staff: Array.isArray(parsed.staff) ? parsed.staff : [...DEFAULT_DATA.staff],
+                        orders: Array.isArray(parsed.orders) ? parsed.orders : [...DEFAULT_DATA.orders]
+                    };
+                }
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Внимание: не удалось сохранить фото в память браузера (слишком большой файл). Используйте меньшее фото или пресет.', 'error');
+            }
+        }
+
+        /* =================================================================
+           4. УВЕДОМЛЕНИЯ (TOAST) И ЗВУКОВЫЕ ЭФФЕКТЫ (TONE.JS)
+        ================================================================= */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const borderClass = type === 'error' ? 'border-rose-500/60' : 'border-festive-gold/50';
+            const icon = type === 'error' ? '⚠️' : '✨';
+
+            toast.className = `pointer-events-auto glass-panel ${borderClass} rounded-2xl p-4 shadow-2xl flex items-center gap-3 animate-modal`;
+            toast.innerHTML = `
+                <span class="text-xl shrink-0">${icon}</span>
+                <p class="text-xs sm:text-sm text-festive-cream font-medium leading-snug">${message}</p>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Новогодний перезвон колокольчиков через Tone.js
+        async function playJingleSound() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                synth.volume.value = -10;
+
+                const now = Tone.now();
+                // Мелодия Jingle Bells (E5 E5 E5 - E5 E5 E5 - E5 G5 C5 D5 E5)
+                synth.triggerAttackRelease('E5', '8n', now);
+                synth.triggerAttackRelease('E5', '8n', now + 0.2);
+                synth.triggerAttackRelease('E5', '4n', now + 0.4);
+                synth.triggerAttackRelease('E5', '8n', now + 0.75);
+                synth.triggerAttackRelease('E5', '8n', now + 0.95);
+                synth.triggerAttackRelease('E5', '4n', now + 1.15);
+                synth.triggerAttackRelease('E5', '8n', now + 1.5);
+                synth.triggerAttackRelease('G5', '8n', now + 1.7);
+                synth.triggerAttackRelease('C5', '8n', now + 1.9);
+                synth.triggerAttackRelease('D5', '8n', now + 2.1);
+                synth.triggerAttackRelease('E5', '2n', now + 2.3);
+
+                showToast('Дзинь-дзинь! С наступающим Новым Годом! 🎄');
+            } catch (err) {
+                console.warn('Аудио не воспроизведено:', err);
+            }
+        }
+
+        /* =================================================================
+           5. ВСПОМОГАТЕЛЬНЫЙ РЕНДЕР КАРТИНОК (UNSPLASH / BASE64 / URL + FALLBACK)
+        ================================================================= */
+        function renderDishVisual(imageValue, altText = 'Блюдо ресторана') {
+            const safeSrc = (imageValue && (imageValue.startsWith('data:image') || imageValue.startsWith('http')))
+                ? escapeHtml(imageValue)
+                : FALLBACK_DISH_IMG;
+            return `
+                <img src="${safeSrc}" alt="${escapeHtml(altText)}"
+                    onerror="this.onerror=null;this.src='${FALLBACK_DISH_IMG}';"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            `;
+        }
+
+        function renderStaffVisual(imageValue, altText = 'Сотрудник ресторана') {
+            const safeSrc = (imageValue && (imageValue.startsWith('data:image') || imageValue.startsWith('http')))
+                ? escapeHtml(imageValue)
+                : FALLBACK_STAFF_IMG;
+            return `
+                <img src="${safeSrc}" alt="${escapeHtml(altText)}"
+                    onerror="this.onerror=null;this.src='${FALLBACK_STAFF_IMG}';"
+                    class="w-full h-full object-cover">
+            `;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* =================================================================
+           6. СИНХРОНИЗАЦИЯ НАСТРОЕК И АТМОСФЕРЫ
+        ================================================================= */
+        function applySettingsToUI() {
+            const s = appState.settings;
+            document.getElementById('headerRestaurantName').textContent = s.restaurantName;
+            document.getElementById('footerRestaurantName').textContent = s.restaurantName;
+            document.title = `Ресторан «${s.restaurantName}» — Новогоднее меню`;
+
+            document.getElementById('heroTitle').textContent = s.heroTitle;
+            document.getElementById('heroSubtitle').textContent = s.heroSubtitle;
+
+            // Снег и гирлянда
+            const snowCanvas = document.getElementById('snowCanvas');
+            snowCanvas.style.display = s.snowEnabled ? 'block' : 'none';
+
+            const garland = document.getElementById('garlandContainer');
+            garland.style.display = s.garlandEnabled ? 'block' : 'none';
+
+            // Поля в настройках админки
+            document.getElementById('settingNameInput').value = s.restaurantName;
+            document.getElementById('settingHeroTitleInput').value = s.heroTitle;
+            document.getElementById('settingHeroSubtitleInput').value = s.heroSubtitle;
+            document.getElementById('settingSnowCheckbox').checked = s.snowEnabled;
+            document.getElementById('settingGarlandCheckbox').checked = s.garlandEnabled;
+            document.getElementById('settingPasswordInput').value = s.adminPassword;
+            document.getElementById('passwordHintText').textContent = s.adminPassword;
+        }
+
+        function toggleSnowQuick() {
+            appState.settings.snowEnabled = !appState.settings.snowEnabled;
+            saveState();
+            applySettingsToUI();
+            showToast(appState.settings.snowEnabled ? '❄️ Снегопад включён' : 'Снегопад приостановлен');
+        }
+
+        function buildGarland() {
+            const container = document.getElementById('garlandLights');
+            const colors = ['bulb-gold', 'bulb-red', 'bulb-emerald', 'bulb-warm'];
+            const count = Math.max(16, Math.floor(window.innerWidth / 48));
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const colorClass = colors[i % colors.length];
+                html += `<span class="bulb ${colorClass}"></span>`;
+            }
+            container.innerHTML = html;
+        }
+
+        /* =================================================================
+           7. РЕНДЕР ВИТРИНЫ ГОСТЯ (МЕНЮ И СОТРУДНИКИ)
+        ================================================================= */
+        function renderCategoryFilters() {
+            const categories = ['Все', 'Горячие блюда', 'Закуски и салаты', 'Десерты', 'Новогодние напитки'];
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat;
+                const classes = isActive
+                    ? 'bg-festive-gold text-festive-dark font-bold shadow-md shadow-amber-500/20'
+                    : 'glass-panel text-emerald-100 hover:border-festive-gold/50';
+                return `
+                    <button onclick="selectCategory('${cat}')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm transition-all ${classes}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryFilters();
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            const emptyMsg = document.getElementById('emptyMenuMessage');
+            const searchQuery = (document.getElementById('menuSearchInput').value || '').trim().toLowerCase();
+
+            const filtered = appState.menu.filter(dish => {
+                const matchesCat = activeCategory === 'Все' || dish.category === activeCategory;
+                const matchesSearch = !searchQuery ||
+                    dish.name.toLowerCase().includes(searchQuery) ||
+                    (dish.description && dish.description.toLowerCase().includes(searchQuery));
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            grid.innerHTML = filtered.map(dish => {
+                const inCartItem = cart.find(c => c.id === dish.id);
+                const qty = inCartItem ? inCartItem.qty : 0;
+
+                return `
+                    <article class="glass-card rounded-3xl overflow-hidden flex flex-col group">
+                        <!-- Изображение блюда -->
+                        <div class="relative h-48 overflow-hidden">
+                            ${renderDishVisual(dish.image, dish.name)}
+                            ${dish.badge ? `
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-festive-crimson/90 backdrop-blur-md border border-festive-gold/40 text-festive-cream text-[11px] font-semibold shadow-md">
+                                    ${escapeHtml(dish.badge)}
+                                </span>
+                            ` : ''}
+                            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-sm text-emerald-100 text-[11px]">
+                                ${escapeHtml(dish.category)}
+                            </span>
+                        </div>
+
+                        <!-- Контент карточки -->
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-festive-cream leading-snug">
+                                        ${escapeHtml(dish.name)}
+                                    </h3>
+                                </div>
+                                ${dish.weight ? `<span class="text-xs text-festive-gold/80 font-medium block mt-1">${escapeHtml(dish.weight)}</span>` : ''}
+                                <p class="text-xs sm:text-sm text-emerald-100/75 mt-2 line-clamp-3 leading-relaxed">
+                                    ${escapeHtml(dish.description || 'Авторское праздничное блюдо от нашего ресторана.')}
+                                </p>
+                            </div>
+
+                            <!-- Цена и кнопка добавления в корзину -->
+                            <div class="pt-3 border-t border-festive-gold/15 flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-xs text-emerald-200/60 block">Цена</span>
+                                    <span class="font-serif text-xl sm:text-2xl font-bold text-festive-gold">${formatPrice(dish.price)}</span>
+                                </div>
+
+                                ${qty === 0 ? `
+                                    <button onclick="addToCart('${dish.id}')"
+                                        class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-festive-gold to-amber-500 hover:from-amber-400 hover:to-amber-500 text-festive-dark font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-1.5">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        <span>В заказ</span>
+                                    </button>
+                                ` : `
+                                    <div class="flex items-center gap-2 bg-emerald-950 border border-festive-gold/40 rounded-xl p-1">
+                                        <button onclick="updateCartQty('${dish.id}', -1)" class="w-7 h-7 rounded-lg bg-emerald-900 hover:bg-festive-crimson text-white font-bold flex items-center justify-center">-</button>
+                                        <span class="text-sm font-bold text-festive-gold px-1.5">${qty}</span>
+                                        <button onclick="updateCartQty('${dish.id}', 1)" class="w-7 h-7 rounded-lg bg-festive-gold text-festive-dark font-bold flex items-center justify-center">+</button>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function renderStaff() {
+            const grid = document.getElementById('staffGrid');
+            if (appState.staff.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-panel rounded-3xl p-8 text-center text-emerald-100/75 text-sm">
+                        Список сотрудников пока пуст. Добавьте команду в Админ-панели!
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = appState.staff.map(person => `
+                <div class="glass-card rounded-3xl p-6 text-center flex flex-col items-center justify-between">
+                    <div class="w-full flex flex-col items-center">
+                        <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-festive-gold/60 shadow-lg shadow-amber-500/15 mb-4">
+                            ${renderStaffVisual(person.image, person.name)}
+                        </div>
+                        ${person.experience ? `
+                            <span class="px-3 py-0.5 rounded-full bg-festive-gold/15 border border-festive-gold/30 text-festive-gold text-[11px] font-medium mb-2">
+                                ${escapeHtml(person.experience)}
+                            </span>
+                        ` : ''}
+                        <h3 class="font-serif text-2xl font-bold text-festive-cream">${escapeHtml(person.name)}</h3>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-festive-gold mt-0.5">${escapeHtml(person.role)}</p>
+                    </div>
+
+                    ${person.quote ? `
+                        <p class="text-xs text-emerald-100/75 italic mt-4 pt-4 border-t border-festive-gold/15 leading-relaxed">
+                            «${escapeHtml(person.quote)}»
+                        </p>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        /* =================================================================
+           8. КОРЗИНА И ОФОРМЛЕНИЕ ЗАКАЗОВ ГОСТЯМИ
+        ================================================================= */
+        function addToCart(dishId) {
+            const dish = appState.menu.find(d => d.id === dishId);
+            if (!dish) return;
+
+            const existing = cart.find(item => item.id === dishId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: dish.id, name: dish.name, price: Number(dish.price), qty: 1 });
+            }
+
+            updateCartBadge();
+            renderMenu();
+            showToast(`«${dish.name}» добавлено в ваш заказ 🎄`);
+        }
+
+        function updateCartQty(dishId, delta) {
+            const idx = cart.findIndex(item => item.id === dishId);
+            if (idx === -1) return;
+
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+
+            updateCartBadge();
+            renderMenu();
+            renderCartModalItems();
+        }
+
+        function updateCartBadge() {
+            const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cartBadgeCount').textContent = totalCount;
+        }
+
+        function openCartModal() {
+            renderCartModalItems();
+            document.getElementById('cartModal').classList.remove('hidden');
+        }
+
+        function closeCartModal() {
+            document.getElementById('cartModal').classList.add('hidden');
+        }
+
+        function renderCartModalItems() {
+            const container = document.getElementById('cartItemsContainer');
+            const footer = document.getElementById('cartCheckoutFooter');
+            const totalEl = document.getElementById('cartTotalPrice');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center space-y-2">
+                        <div class="text-4xl">❄️</div>
+                        <p class="font-serif text-xl text-festive-gold">Ваша корзина пока пуста</p>
+                        <p class="text-xs text-emerald-200/70">Выберите аппетитные блюда из новогоднего меню!</p>
+                    </div>
+                `;
+                footer.classList.add('hidden');
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            let totalSum = 0;
+
+            container.innerHTML = cart.map(item => {
+                const lineTotal = item.price * item.qty;
+                totalSum += lineTotal;
+                return `
+                    <div class="p-3.5 rounded-2xl bg-emerald-950/80 border border-festive-gold/20 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-sm font-semibold text-festive-cream truncate">${escapeHtml(item.name)}</h4>
+                            <span class="text-xs text-festive-gold">${formatPrice(item.price)} × ${item.qty} = <strong>${formatPrice(lineTotal)}</strong></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-emerald-900 hover:bg-festive-crimson text-white font-bold">-</button>
+                            <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
+                            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-festive-gold text-festive-dark font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatPrice(totalSum);
+        }
+
+        function handlePlaceOrder(event) {
+            event.preventDefault();
+            if (cart.length === 0) return;
+
+            const guestName = document.getElementById('orderGuestName').value.trim();
+            const contact = document.getElementById('orderTableOrPhone').value.trim();
+            const comment = document.getElementById('orderComment').value.trim();
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+            const newOrder = {
+                id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                guestName,
+                contact,
+                comment,
+                items: cart.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+                total,
+                status: 'Новый',
+                createdAt: `Сегодня, ${timeStr}`
+            };
+
+            appState.orders.unshift(newOrder);
+            saveState();
+
+            cart = [];
+            updateCartBadge();
+            renderMenu();
+            renderAdminOrders();
+            updateAdminCounters();
+
+            document.getElementById('orderGuestName').value = '';
+            document.getElementById('orderTableOrPhone').value = '';
+            document.getElementById('orderComment').value = '';
+
+            closeCartModal();
+            showToast(`Заказ #${newOrder.id} принят! Он уже отображается в Админ-панели 🎉`);
+        }
+
+        /* =================================================================
+           9. НАВИГАЦИЯ МЕЖДУ ВИТРИНОЙ И АДМИН-ПАНЕЛЬЮ
+        ================================================================= */
+        function handleAdminButtonClick() {
+            if (currentView === 'admin') {
+                switchView('guest');
+                return;
+            }
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                document.getElementById('loginErrorMsg').classList.add('hidden');
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminLoginModal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+        }
+
+        function fillDemoPassword() {
+            document.getElementById('adminPasswordInput').value = appState.settings.adminPassword;
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('adminPasswordInput').value;
+            if (entered === appState.settings.adminPassword) {
+                isAdminAuthenticated = true;
+                closeAdminLoginModal();
+                switchView('admin');
+                showToast('Добро пожаловать в Админ-панель! ✨');
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            switchView('guest');
+            showToast('Вы вышли из режима администратора');
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const guestView = document.getElementById('guestView');
+            const adminView = document.getElementById('adminView');
+            const adminBtnLabel = document.getElementById('adminBtnLabel');
+            const guestNavLinks = document.getElementById('guestNavLinks');
+
+            if (view === 'admin') {
+                guestView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                adminBtnLabel.textContent = 'На сайт';
+                guestNavLinks.classList.add('md:hidden');
+                renderAdminAll();
+            } else {
+                adminView.classList.add('hidden');
+                guestView.classList.remove('hidden');
+                adminBtnLabel.textContent = 'Админ-панель';
+                guestNavLinks.classList.remove('md:hidden');
+                renderCategoryFilters();
+                renderMenu();
+                renderStaff();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`adminTab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-festive-gold', 'text-festive-dark', 'shadow-lg');
+                btn.classList.add('glass-panel', 'text-emerald-100');
+            });
+
+            const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+            activeBtn.classList.remove('glass-panel', 'text-emerald-100');
+            activeBtn.classList.add('bg-festive-gold', 'text-festive-dark', 'shadow-lg');
+        }
+
+        function updateAdminCounters() {
+            document.getElementById('adminMenuCount').textContent = appState.menu.length;
+            document.getElementById('adminStaffCount').textContent = appState.staff.length;
+            document.getElementById('adminOrdersCount').textContent = appState.orders.length;
+        }
+
+        /* =================================================================
+           10. ФУНКЦИИ АДМИН-ПАНЕЛИ: УПРАВЛЕНИЕ МЕНЮ
+        ================================================================= */
+        function initPresetSelectors() {
+            // Галерея реальных фото блюд
+            const dishSel = document.getElementById('dishPresetSelector');
+            dishSel.innerHTML = DISH_PHOTO_GALLERY.map(item => `
+                <button type="button" onclick="selectPresetImage('${item.url}', 'dishImageUrlInput', 'dishImagePreview')"
+                    title="${escapeHtml(item.label)}"
+                    class="h-11 rounded-xl overflow-hidden border border-festive-gold/30 hover:border-festive-gold hover:scale-105 transition-all bg-emerald-900">
+                    <img src="${item.url}" alt="${escapeHtml(item.label)}"
+                        onerror="this.onerror=null;this.src='${FALLBACK_DISH_IMG}';"
+                        class="w-full h-full object-cover">
+                </button>
+            `).join('');
+
+            // Галерея реальных портретов сотрудников
+            const staffSel = document.getElementById('staffPresetSelector');
+            staffSel.innerHTML = STAFF_PHOTO_GALLERY.map(item => `
+                <button type="button" onclick="selectPresetImage('${item.url}', 'staffImageUrlInput', 'staffImagePreview')"
+                    title="${escapeHtml(item.label)}"
+                    class="h-12 w-12 mx-auto rounded-full overflow-hidden border border-festive-gold/35 hover:border-festive-gold hover:scale-105 transition-all bg-emerald-900">
+                    <img src="${item.url}" alt="${escapeHtml(item.label)}"
+                        onerror="this.onerror=null;this.src='${FALLBACK_STAFF_IMG}';"
+                        class="w-full h-full object-cover">
+                </button>
+            `).join('');
+        }
+
+        function selectPresetImage(imageUrl, inputId, previewId) {
+            document.getElementById(inputId).value = imageUrl;
+            updateImagePreviewFromUrl(inputId, previewId);
+        }
+
+        function updateImagePreviewFromUrl(inputId, previewId) {
+            const val = document.getElementById(inputId).value.trim();
+            const preview = document.getElementById(previewId);
+            if (previewId === 'dishImagePreview') {
+                preview.innerHTML = renderDishVisual(val);
+            } else {
+                preview.innerHTML = renderStaffVisual(val);
+            }
+        }
+
+        // Загрузка локального изображения со сжатием через Canvas (чтобы не переполнять localStorage)
+        function handleImageUpload(event, previewId, urlInputId) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 480;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+                    document.getElementById(urlInputId).value = compressedDataUrl;
+                    updateImagePreviewFromUrl(urlInputId, previewId);
+                    showToast('Фото загружено и готово к сохранению!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleSaveDish(event) {
+            event.preventDefault();
+            const id = document.getElementById('dishIdInput').value;
+            const name = document.getElementById('dishNameInput').value.trim();
+            const category = document.getElementById('dishCategoryInput').value;
+            const price = Number(document.getElementById('dishPriceInput').value);
+            const weight = document.getElementById('dishWeightInput').value.trim();
+            const badge = document.getElementById('dishBadgeInput').value;
+            const description = document.getElementById('dishDescInput').value.trim();
+            const image = document.getElementById('dishImageUrlInput').value.trim() || DISH_PHOTO_GALLERY[0].url;
+
+            if (id) {
+                const idx = appState.menu.findIndex(d => d.id === id);
+                if (idx !== -1) {
+                    appState.menu[idx] = { id, name, category, price, weight, badge, description, image };
+                    showToast(`Блюдо «${name}» обновлено!`);
+                }
+            } else {
+                const newDish = {
+                    id: 'dish-' + Date.now(),
+                    name,
+                    category,
+                    price,
+                    weight,
+                    badge,
+                    description,
+                    image
+                };
+                appState.menu.unshift(newDish);
+                showToast(`Блюдо «${name}» добавлено в меню! 🎄`);
+            }
+
+            saveState();
+            resetDishForm();
+            renderAdminMenuList();
+            updateAdminCounters();
+        }
+
+        function editDish(id) {
+            const dish = appState.menu.find(d => d.id === id);
+            if (!dish) return;
+
+            document.getElementById('dishIdInput').value = dish.id;
+            document.getElementById('dishNameInput').value = dish.name;
+            document.getElementById('dishCategoryInput').value = dish.category;
+            document.getElementById('dishPriceInput').value = dish.price;
+            document.getElementById('dishWeightInput').value = dish.weight || '';
+            document.getElementById('dishBadgeInput').value = dish.badge || '';
+            document.getElementById('dishDescInput').value = dish.description || '';
+            document.getElementById('dishImageUrlInput').value = dish.image || '';
+            updateImagePreviewFromUrl('dishImageUrlInput', 'dishImagePreview');
+
+            document.getElementById('dishFormTitle').textContent = 'Редактировать блюдо';
+            document.getElementById('dishSubmitBtnText').textContent = 'Сохранить изменения';
+            document.getElementById('cancelDishEditBtn').classList.remove('hidden');
+            document.getElementById('dishForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function deleteDish(id) {
+            const dish = appState.menu.find(d => d.id === id);
+            appState.menu = appState.menu.filter(d => d.id !== id);
+            cart = cart.filter(c => c.id !== id);
+            saveState();
+            updateCartBadge();
+            renderAdminMenuList();
+            updateAdminCounters();
+            showToast(`Блюдо «${dish ? dish.name : ''}» удалено из меню`);
+        }
+
+        function resetDishForm() {
+            document.getElementById('dishForm').reset();
+            document.getElementById('dishIdInput').value = '';
+            document.getElementById('dishImageUrlInput').value = DISH_PHOTO_GALLERY[0].url;
+            updateImagePreviewFromUrl('dishImageUrlInput', 'dishImagePreview');
+            document.getElementById('dishFormTitle').textContent = 'Добавить новое блюдо';
+            document.getElementById('dishSubmitBtnText').textContent = 'Добавить блюдо в меню';
+            document.getElementById('cancelDishEditBtn').classList.add('hidden');
+        }
+
+        function renderAdminMenuList() {
+            const container = document.getElementById('adminMenuList');
+            if (appState.menu.length === 0) {
+                container.innerHTML = `<div class="glass-panel rounded-2xl p-6 text-center text-sm text-emerald-200/70">Меню пусто. Добавьте первое блюдо слева!</div>`;
+                return;
+            }
+
+            container.innerHTML = appState.menu.map(dish => `
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4 border border-festive-gold/20">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-festive-gold/30">
+                            ${renderDishVisual(dish.image, dish.name)}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h4 class="font-bold text-festive-cream text-sm sm:text-base truncate">${escapeHtml(dish.name)}</h4>
+                                ${dish.badge ? `<span class="px-2 py-0.5 rounded-full bg-festive-crimson/80 text-[10px] font-semibold">${escapeHtml(dish.badge)}</span>` : ''}
+                            </div>
+                            <p class="text-xs text-emerald-200/70 mt-0.5">${escapeHtml(dish.category)} ${dish.weight ? '• ' + escapeHtml(dish.weight) : ''}</p>
+                            <p class="font-serif text-lg font-bold text-festive-gold mt-0.5">${formatPrice(dish.price)}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editDish('${dish.id}')" title="Редактировать"
+                            class="p-2.5 rounded-xl bg-emerald-950 hover:bg-festive-gold hover:text-festive-dark border border-festive-gold/25 text-festive-gold transition-all">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteDish('${dish.id}')" title="Удалить"
+                            class="p-2.5 rounded-xl bg-rose-950/70 hover:bg-festive-crimson border border-rose-500/30 text-rose-200 hover:text-white transition-all">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        /* =================================================================
+           11. ФУНКЦИИ АДМИН-ПАНЕЛИ: УПРАВЛЕНИЕ СОТРУДНИКАМИ
+        ================================================================= */
+        function handleSaveStaff(event) {
+            event.preventDefault();
+            const id = document.getElementById('staffIdInput').value;
+            const name = document.getElementById('staffNameInput').value.trim();
+            const role = document.getElementById('staffRoleInput').value.trim();
+            const experience = document.getElementById('staffExpInput').value.trim();
+            const quote = document.getElementById('staffQuoteInput').value.trim();
+            const image = document.getElementById('staffImageUrlInput').value.trim() || STAFF_PHOTO_GALLERY[0].url;
+
+            if (id) {
+                const idx = appState.staff.findIndex(s => s.id === id);
+                if (idx !== -1) {
+                    appState.staff[idx] = { id, name, role, experience, quote, image };
+                    showToast(`Данные сотрудника «${name}» обновлены!`);
+                }
+            } else {
+                appState.staff.push({
+                    id: 'staff-' + Date.now(),
+                    name,
+                    role,
+                    experience,
+                    quote,
+                    image
+                });
+                showToast(`Сотрудник «${name}» добавлен в команду! ✨`);
+            }
+
+            saveState();
+            resetStaffForm();
+            renderAdminStaffList();
+            updateAdminCounters();
+        }
+
+        function editStaff(id) {
+            const person = appState.staff.find(s => s.id === id);
+            if (!person) return;
+
+            document.getElementById('staffIdInput').value = person.id;
+            document.getElementById('staffNameInput').value = person.name;
+            document.getElementById('staffRoleInput').value = person.role;
+            document.getElementById('staffExpInput').value = person.experience || '';
+            document.getElementById('staffQuoteInput').value = person.quote || '';
+            document.getElementById('staffImageUrlInput').value = person.image || '';
+            updateImagePreviewFromUrl('staffImageUrlInput', 'staffImagePreview');
+
+            document.getElementById('staffFormTitle').textContent = 'Редактировать сотрудника';
+            document.getElementById('staffSubmitBtnText').textContent = 'Сохранить изменения';
+            document.getElementById('cancelStaffEditBtn').classList.remove('hidden');
+        }
+
+        function deleteStaff(id) {
+            const person = appState.staff.find(s => s.id === id);
+            appState.staff = appState.staff.filter(s => s.id !== id);
+            saveState();
+            renderAdminStaffList();
+            updateAdminCounters();
+            showToast(`Сотрудник «${person ? person.name : ''}» удалён`);
+        }
+
+        function resetStaffForm() {
+            document.getElementById('staffForm').reset();
+            document.getElementById('staffIdInput').value = '';
+            document.getElementById('staffImageUrlInput').value = STAFF_PHOTO_GALLERY[0].url;
+            updateImagePreviewFromUrl('staffImageUrlInput', 'staffImagePreview');
+            document.getElementById('staffFormTitle').textContent = 'Добавить сотрудника';
+            document.getElementById('staffSubmitBtnText').textContent = 'Добавить сотрудника';
+            document.getElementById('cancelStaffEditBtn').classList.add('hidden');
+        }
+
+        function renderAdminStaffList() {
+            const container = document.getElementById('adminStaffList');
+            if (appState.staff.length === 0) {
+                container.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-6 text-center text-sm text-emerald-200/70">Сотрудников пока нет.</div>`;
+                return;
+            }
+
+            container.innerHTML = appState.staff.map(person => `
+                <div class="glass-panel rounded-2xl p-4 border border-festive-gold/20 flex flex-col justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-full overflow-hidden border border-festive-gold/40 shrink-0">
+                            ${renderStaffVisual(person.image, person.name)}
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="font-bold text-festive-cream text-sm truncate">${escapeHtml(person.name)}</h4>
+                            <p class="text-xs text-festive-gold">${escapeHtml(person.role)}</p>
+                            ${person.experience ? `<p class="text-[11px] text-emerald-200/65 mt-0.5">${escapeHtml(person.experience)}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-festive-gold/15">
+                        <button onclick="editStaff('${person.id}')"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-950 hover:bg-festive-gold hover:text-festive-dark border border-festive-gold/25 text-xs text-festive-gold font-medium transition-all">
+                            Изменить
+                        </button>
+                        <button onclick="deleteStaff('${person.id}')"
+                            class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-festive-crimson border border-rose-500/30 text-xs text-rose-200 hover:text-white transition-all">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =================================================================
+           12. ФУНКЦИИ АДМИН-ПАНЕЛИ: ЗАКАЗЫ И НАСТРОЙКИ
+        ================================================================= */
+        function renderAdminOrders() {
+            const container = document.getElementById('adminOrdersList');
+            if (appState.orders.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full glass-panel rounded-2xl p-8 text-center text-sm text-emerald-200/70">
+                        Активных заказов пока нет. Оформите тестовый заказ на главной странице!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.orders.map(order => {
+                let statusColor = 'bg-amber-500/20 text-amber-300 border-amber-400/40';
+                if (order.status === 'Готовится') statusColor = 'bg-sky-500/20 text-sky-300 border-sky-400/40';
+                if (order.status === 'Выдан') statusColor = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+
+                return `
+                    <div class="glass-panel rounded-2xl p-5 border border-festive-gold/25 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 pb-3 border-b border-festive-gold/15">
+                                <div>
+                                    <span class="font-bold text-festive-gold text-sm">${escapeHtml(order.id)}</span>
+                                    <span class="text-xs text-emerald-200/60 ml-2">${escapeHtml(order.createdAt)}</span>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full border text-[11px] font-semibold ${statusColor}">
+                                    ${escapeHtml(order.status)}
+                                </span>
+                            </div>
+
+                            <div class="mt-3 text-sm">
+                                <p class="font-semibold text-festive-cream">${escapeHtml(order.guestName)} <span class="text-festive-gold font-normal">(${escapeHtml(order.contact)})</span></p>
+                                ${order.comment ? `<p class="text-xs text-emerald-200/75 italic mt-1">💬 ${escapeHtml(order.comment)}</p>` : ''}
+                            </div>
+
+                            <ul class="mt-3 space-y-1 text-xs text-emerald-100/85 bg-emerald-950/60 p-3 rounded-xl">
+                                ${order.items.map(i => `
+                                    <li class="flex justify-between gap-2">
+                                        <span>${escapeHtml(i.name)} × ${i.qty}</span>
+                                        <span class="font-semibold shrink-0">${formatPrice(i.price * i.qty)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-festive-gold/15">
+                            <span class="font-serif text-xl font-bold text-festive-gold">${formatPrice(order.total)}</span>
+                            <select onchange="changeOrderStatus('${order.id}', this.value)"
+                                class="px-3 py-1.5 rounded-xl bg-emerald-950 border border-festive-gold/30 text-xs text-festive-cream focus:outline-none">
+                                <option value="Новый" ${order.status === 'Новый' ? 'selected' : ''}>Статус: Новый</option>
+                                <option value="Готовится" ${order.status === 'Готовится' ? 'selected' : ''}>Статус: Готовится</option>
+                                <option value="Выдан" ${order.status === 'Выдан' ? 'selected' : ''}>Статус: Выдан</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeOrderStatus(orderId, newStatus) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                saveState();
+                renderAdminOrders();
+                showToast(`Статус заказа ${orderId} изменён на «${newStatus}»`);
+            }
+        }
+
+        function clearCompletedOrders() {
+            appState.orders = appState.orders.filter(o => o.status !== 'Выдан');
+            saveState();
+            renderAdminOrders();
+            updateAdminCounters();
+            showToast('Выданные заказы очищены');
+        }
+
+        function handleSaveSettings(event) {
+            event.preventDefault();
+            appState.settings.restaurantName = document.getElementById('settingNameInput').value.trim() || 'Зимняя Сказка';
+            appState.settings.heroTitle = document.getElementById('settingHeroTitleInput').value.trim();
+            appState.settings.heroSubtitle = document.getElementById('settingHeroSubtitleInput').value.trim();
+            appState.settings.snowEnabled = document.getElementById('settingSnowCheckbox').checked;
+            appState.settings.garlandEnabled = document.getElementById('settingGarlandCheckbox').checked;
+            appState.settings.adminPassword = document.getElementById('settingPasswordInput').value.trim() || '1234';
+
+            saveState();
+            applySettingsToUI();
+            showToast('Настройки ресторана сохранены! ✨');
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        function executeResetData() {
+            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            cart = [];
+            saveState();
+            updateCartBadge();
+            applySettingsToUI();
+            renderAdminAll();
+            closeResetConfirmModal();
+            showToast('Все данные сброшены к начальному новогоднему набору! 🎄');
+        }
+
+        function renderAdminAll() {
+            renderAdminMenuList();
+            renderAdminStaffList();
+            renderAdminOrders();
+            updateAdminCounters();
+        }
+
+        /* =================================================================
+           13. АНИМАЦИЯ СНЕГОПАДА НА CANVAS
+        ================================================================= */
+        function initSnowfall() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                buildGarland();
+            });
+
+            const flakeCount = Math.min(95, Math.floor(width / 15));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.8 + 1.2,
+                speedY: Math.random() * 1.1 + 0.45,
+                speedX: Math.random() * 0.6 - 0.3,
+                opacity: Math.random() * 0.55 + 0.25,
+                swing: Math.random() * Math.PI * 2
+            }));
+
+            function animateSnow() {
+                ctx.clearRect(0, 0, width, height);
+
+                if (appState.settings.snowEnabled) {
+                    for (let f of flakes) {
+                        f.swing += 0.015;
+                        f.y += f.speedY;
+                        f.x += f.speedX + Math.sin(f.swing) * 0.35;
+
+                        if (f.y > height + 5) {
+                            f.y = -5;
+                            f.x = Math.random() * width;
+                        }
+                        if (f.x > width + 5) f.x = -5;
+                        if (f.x < -5) f.x = width + 5;
+
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(animateSnow);
+            }
+
+            animateSnow();
+        }
+
+        /* =================================================================
+           14. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        ================================================================= */
+        window.onload = function() {
+            buildGarland();
+            initPresetSelectors();
+            resetDishForm();
+            resetStaffForm();
+            applySettingsToUI();
+            renderCategoryFilters();
+            renderMenu();
+            renderStaff();
+            updateCartBadge();
+            initSnowfall();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
